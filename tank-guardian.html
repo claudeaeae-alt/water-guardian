@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tank Guardian – Smart Water Tank Alert</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f8fb;--card:#fff;--ink:#0b1b2b;--mut:#5a6b7c;--line:#dde6ee;--a:#12b5da;--b:#7b6cff;--c:#2fd9ac;--warn:#ff4d5a;--glow:rgba(18,181,218,.28);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#09121a;--card:#101c27;--ink:#e8f1f8;--mut:#8da2b5;--line:#1d2e3d}}
+:root[data-theme="dark"]{--bg:#09121a;--card:#101c27;--ink:#e8f1f8;--mut:#8da2b5;--line:#1d2e3d}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.15;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;display:flex;gap:6px;align-items:center;padding:10px 20px;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);overflow-x:auto}
+nav b{font-family:"Space Grotesk",sans-serif;margin-right:auto;white-space:nowrap}
+nav a{color:var(--mut);text-decoration:none;font-size:14px;padding:6px 10px;border-radius:99px;white-space:nowrap}
+nav a:hover{background:var(--line);color:var(--ink)}
+section{max-width:1060px;margin:0 auto;padding:64px 20px 8px}
+.eyebrow{font:600 12px Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--a)}
+h2{font-size:clamp(26px,4vw,38px);margin:8px 0 12px}
+p.lead{color:var(--mut);max-width:680px;margin:0 0 28px}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center;padding-top:48px}
+.hero h1{font-size:clamp(38px,6vw,64px);letter-spacing:-.02em}
+.grad{background:linear-gradient(100deg,var(--a),var(--b),var(--c));-webkit-background-clip:text;background-clip:text;color:transparent}
+.pill{display:inline-block;padding:5px 12px;border:1px solid var(--line);border-radius:99px;font-size:13px;color:var(--mut);background:var(--card);margin:0 6px 6px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px}
+.grid{display:grid;gap:16px}.g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:linear-gradient(135deg,rgba(18,181,218,.16),rgba(123,108,255,.16));margin-bottom:12px}
+.card h3{font-size:19px;margin-bottom:6px}.card p{margin:0;color:var(--mut);font-size:15px}
+/* simulator */
+.sim{display:grid;grid-template-columns:1.05fr .95fr;gap:20px}
+.stage{position:relative;border-radius:24px;border:1px solid var(--line);overflow:hidden;min-height:480px;
+background:radial-gradient(ellipse at 50% 85%,var(--glow),transparent 62%),linear-gradient(var(--card),var(--bg))}
+.stage::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(18,181,218,.06) 0 1px,transparent 1px 5px);pointer-events:none;animation:scan 7s linear infinite}
+@keyframes scan{to{background-position:0 100px}}
+.stage svg{display:block;width:100%;max-width:380px;margin:0 auto;filter:drop-shadow(0 0 22px var(--glow));animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-6px)}}
+.wave{animation:wv 3s linear infinite}@keyframes wv{to{transform:translateX(-60px)}}
+.ring{transform-origin:150px 58px;animation:rg 2s ease-out infinite;opacity:0}.ring:nth-of-type(2){animation-delay:.6s}.ring:nth-of-type(3){animation-delay:1.2s}
+@keyframes rg{0%{opacity:.8;transform:scale(.3)}100%{opacity:0;transform:scale(1.5,2.6)}}
+.panel{display:flex;flex-direction:column;gap:14px}
+.lcd{font:700 22px "Space Grotesk",monospace;padding:14px 16px;border-radius:14px;background:#06151f;color:#7dffdf;letter-spacing:.06em;display:flex;justify-content:space-between;align-items:center;box-shadow:inset 0 0 18px rgba(47,217,172,.25)}
+.lcd.warn{color:#ff8d95;box-shadow:inset 0 0 18px rgba(255,77,90,.35)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.stat small{display:block;color:var(--mut);font-size:12px}.stat b{font:700 20px "Space Grotesk"}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+button{font:600 14px Inter;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:11px 16px;border-radius:12px}
+button.pri{background:linear-gradient(100deg,var(--a),var(--b));color:#fff;border:0}
+button:hover{filter:brightness(.96)}
+.leds{display:flex;gap:16px;align-items:center;font-size:13px;color:var(--mut)}
+.led{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px;background:var(--line);transition:.2s}
+.led.g.on{background:#27d98a;box-shadow:0 0 10px #27d98a}.led.r.on{background:var(--warn);box-shadow:0 0 10px var(--warn)}
+.buzz.on{color:var(--warn);animation:bz .4s infinite}@keyframes bz{50%{transform:translateX(2px)}}
+.phone{border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--card);display:flex;gap:10px;align-items:center;opacity:.35;transform:translateY(6px);transition:.35s}
+.phone.on{opacity:1;transform:none;border-color:var(--warn);box-shadow:0 8px 24px rgba(255,77,90,.15)}
+.phone small{color:var(--mut);display:block}
+.note{font-size:13px;color:var(--mut);margin:0}
+/* steps / quiz */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;position:relative}
+.step .n{font:700 13px "Space Grotesk";color:var(--a);letter-spacing:.1em}
+.opt{display:block;width:100%;text-align:left;margin-top:8px;font-weight:500}
+.opt.ok{border-color:#27d98a;background:rgba(39,217,138,.12)}.opt.no{border-color:var(--warn);background:rgba(255,77,90,.1)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{font:600 12px Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+td:last-child,th:last-child{text-align:right}tfoot td{font-weight:700;border:0}
+.tbl{overflow-x:auto}
+ul.chk{margin:0;padding:0;list-style:none}ul.chk li{padding:8px 0 8px 28px;position:relative;font-size:15px;color:var(--mut);border-bottom:1px dashed var(--line)}
+ul.chk li::before{content:"✓";position:absolute;left:0;color:var(--c);font-weight:700}
+ul.chk.up li::before{content:"↗";color:var(--b)}
+/* impact */
+.big{font:700 clamp(30px,5vw,46px) "Space Grotesk";letter-spacing:-.02em}
+input[type=range]{width:100%;accent-color:var(--a)}
+label{font-weight:600;font-size:14px;display:flex;justify-content:space-between;margin-top:14px}
+.quote{border-left:3px solid var(--a);padding:4px 0 4px 18px;color:var(--mut);margin:0}
+.quote p{margin:6px 0}
+footer{max-width:1060px;margin:56px auto 0;padding:26px 20px 40px;border-top:1px solid var(--line);color:var(--mut);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:820px){.hero,.sim{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<nav><b>💧 Tank Guardian</b><a href="#problem">Problem</a><a href="#simulator">Live demo</a><a href="#how">How it works</a><a href="#parts">Parts &amp; cost</a><a href="#test">Testing</a><a href="#impact">Impact</a></nav>
+
+<section class="hero" id="top">
+<div>
+<div class="eyebrow">HCL Jigsaw · Edition 7 · Round 2</div>
+<h1 style="margin:12px 0 16px">Tank <span class="grad">Guardian</span><br>Smart Water Tank Alert</h1>
+<p class="lead" style="margin-bottom:18px">An Arduino-based system that watches a water tank, warns the caretaker at 80% full, and helps stop overflow before thousands of litres go down the drain. Because every drop matters.</p>
+<span class="pill">Grade 6</span><span class="pill">Robotics, Automation &amp; Smart Manufacturing</span><span class="pill">Pallavi International School, Hyderabad</span>
+<div class="row" style="margin-top:14px"><button class="pri" onclick="location.hash='simulator'">Try the live tank ↓</button><button onclick="location.hash='impact'">See the impact</button></div>
+</div>
+<div class="card" style="padding:26px;text-align:center">
+<div class="eyebrow">The idea in one line</div>
+<div class="big grad" style="margin:10px 0">Sense · Decide · Alert</div>
+<p class="note">Ultrasonic sensor reads the level, the Arduino decides, and the buzzer, LEDs, display and phone alert tell the caretaker to switch the pump off.</p>
+</div>
+</section>
+
+<section id="problem">
+<div class="eyebrow">Step 1 · The problem</div>
+<h2>Tanks overflow. Water is wasted.</h2>
+<p class="lead">In many schools and apartments in India, the pump is left running too long and the tank overflows, often every morning. Hundreds of litres of precious water run out onto the ground.</p>
+<div class="grid g3">
+<div class="card"><div class="ico">🚰</div><h3>Pumps run too long</h3><p>Someone switches the motor on and forgets. Nobody is watching the level.</p></div>
+<div class="card"><div class="ico">🌊</div><h3>Water overflows</h3><p>Once the tank is full, every extra litre pumped is simply wasted.</p></div>
+<div class="card"><div class="ico">👷</div><h3>Who it helps</h3><p>School management, apartment residents, building caretakers and maintenance workers.</p></div>
+</div>
+</section>
+
+<section id="simulator">
+<div class="eyebrow">Step 2 · Live prototype</div>
+<h2>Fill the tank and watch Guardian react</h2>
+<p class="lead">This is a hologram of our model tank (1,000 L). Start the pump. At 80% the alert fires. Switch Guardian off to see what happens without it.</p>
+<div class="sim">
+<div class="stage">
+<svg viewBox="0 0 300 440" aria-label="Holographic water tank with ultrasonic sensor">
+<defs>
+<linearGradient id="holo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12b5da"/><stop offset=".5" stop-color="#9a8bff"/><stop offset="1" stop-color="#2fd9ac"/></linearGradient>
+<linearGradient id="glass" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".25" stop-color="#eaf9ff" stop-opacity=".45"/><stop offset=".6" stop-color="#fff" stop-opacity=".15"/><stop offset="1" stop-color="#f0ebff" stop-opacity=".6"/></linearGradient>
+<linearGradient id="wat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fe3ff" stop-opacity=".85"/><stop offset="1" stop-color="#7b8bff" stop-opacity=".55"/></linearGradient>
+<clipPath id="clip"><path d="M60 90 V370 A90 24 0 0 0 240 370 V90 A90 24 0 0 1 60 90Z"/></clipPath>
+</defs>
+<ellipse cx="150" cy="400" rx="130" ry="26" fill="none" stroke="url(#holo)" stroke-width="1.2" opacity=".6"/>
+<ellipse cx="150" cy="400" rx="100" ry="19" fill="none" stroke="url(#holo)" stroke-width="1" opacity=".4"/>
+<path d="M60 90 V370 A90 24 0 0 0 240 370 V90Z" fill="url(#glass)"/>
+<g clip-path="url(#clip)"><g id="water" style="transition:transform .15s linear"><g class="wave"><path id="wp" fill="url(#wat)"/></g></g></g>
+<ellipse cx="150" cy="90" rx="90" ry="24" fill="#fff" fill-opacity=".55" stroke="url(#holo)" stroke-width="2"/>
+<path d="M60 90 V370 A90 24 0 0 0 240 370 V90" fill="none" stroke="url(#holo)" stroke-width="2.4"/>
+<path d="M78 110 V355" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+<g id="marks" font-family="Inter" font-size="11">
+<line x1="60" x2="250" id="l80" stroke="#ff4d5a" stroke-dasharray="4 4"/><text x="254" id="t80" fill="#ff4d5a" font-weight="600">80%</text>
+<line x1="60" x2="250" id="l90" stroke="#7b6cff" stroke-dasharray="4 4"/><text x="254" id="t90" fill="#7b6cff" font-weight="600">90%</text></g>
+<text id="pct" x="150" y="245" text-anchor="middle" font-family="Space Grotesk" font-weight="700" font-size="40" fill="#0b1b2b" opacity=".85">20%</text>
+<g><rect x="118" y="30" width="64" height="26" rx="8" fill="#fff" stroke="url(#holo)" stroke-width="2"/><circle cx="134" cy="43" r="6" fill="none" stroke="#12b5da" stroke-width="2"/><circle cx="166" cy="43" r="6" fill="none" stroke="#12b5da" stroke-width="2"/>
+<g fill="none" stroke="#12b5da" stroke-width="1.5"><ellipse class="ring" cx="150" cy="58" rx="40" ry="6"/><ellipse class="ring" cx="150" cy="58" rx="40" ry="6"/><ellipse class="ring" cx="150" cy="58" rx="40" ry="6"/></g></g>
+<text x="150" y="20" text-anchor="middle" font-family="Inter" font-size="10" fill="#5a6b7c" letter-spacing="1.5">HC-SR04 ULTRASONIC SENSOR</text>
+</svg>
+<div style="position:absolute;left:14px;bottom:12px;font-size:12px;color:var(--mut)" id="dist"></div>
+</div>
+<div class="panel">
+<div class="lcd" id="lcd"><span id="lt">TANK FILLING</span><span id="lp">20%</span></div>
+<div class="stats">
+<div class="stat"><small>Water level</small><b id="s1">200 L</b></div>
+<div class="stat"><small>Sensor distance</small><b id="s2">24 cm</b></div>
+<div class="stat"><small>Water wasted</small><b id="s3" style="color:var(--warn)">0 L</b></div>
+</div>
+<div class="leds"><span><i class="led g on" id="lg"></i>Green · OK</span><span><i class="led r" id="lr"></i>Red · FULL</span><span class="buzz" id="bz">🔔 Buzzer</span></div>
+<div class="phone" id="ph"><span style="font-size:24px">📱</span><div><b>Caretaker’s phone</b><small id="pm">Waiting for an alert…</small></div></div>
+<div class="row">
+<button class="pri" id="bp">▶ Start pump</button>
+<button id="bg">Guardian: ON</button>
+<button id="br">Drain to 20%</button>
+</div>
+<p class="note" id="msg">Alert at 80% as in our challenge. Planned upgrade: automatic pump cut-off at 90%.</p>
+</div>
+</div>
+</section>
+
+<section id="how">
+<div class="eyebrow">Step 3 · How it works</div>
+<h2>Sense, decide, alert</h2>
+<p class="lead">Three simple jobs, one small controller.</p>
+<div class="steps">
+<div class="card step"><div class="n">1 · SENSE</div><h3>Detect the water level</h3><p>The sensor on top of the tank sends sound pulses down and times the echo. A shorter echo means a fuller tank. Our design also uses a float switch idea.</p>
+<p style="margin-top:12px;font-weight:600;color:var(--ink)">Quick check: when the water level rises, what moves?</p>
+<div id="quiz"></div></div>
+<div class="card step"><div class="n">2 · DECIDE</div><h3>Compare with the limit</h3><p>The Arduino UNO turns the echo time into a level. When the tank reaches the limit (80% alert, 90% cut-off), it knows the tank is almost full.</p></div>
+<div class="card step"><div class="n">3 · ALERT</div><h3>Tell the caretaker</h3><p>The buzzer sounds, the red LED lights, the display shows “TANK FULL”, and a Wi-Fi notification is sent so the pump can be switched off in time.</p></div>
+</div>
+</section>
+
+<section id="parts">
+<div class="eyebrow">Step 4 · Parts &amp; cost</div>
+<h2>What we used and what it costs</h2>
+<div class="card tbl"><table>
+<thead><tr><th>Part</th><th>Its job</th><th>In our prototype</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>Arduino UNO</td><td>Controls the whole system</td><td>Brain of the system</td><td>₹350</td></tr>
+<tr><td>Ultrasonic sensor (HC-SR04)</td><td>Measures the water level</td><td>On top of the cardboard tank</td><td>₹80</td></tr>
+<tr><td>Buzzer</td><td>Alarm when tank is full</td><td>Small sound alarm</td><td>₹20</td></tr>
+<tr><td>LEDs (red and green)</td><td>Show low and high level</td><td>Coloured indicators</td><td>₹10</td></tr>
+<tr><td>Breadboard &amp; jumper wires</td><td>Connect all parts</td><td>Wires and board</td><td>₹100</td></tr>
+<tr><td>9V battery with connector</td><td>Powers the system</td><td>Power source</td><td>₹60</td></tr>
+</tbody><tfoot><tr><td colspan="3">Total (prototype)</td><td>₹620</td></tr></tfoot></table></div>
+<p class="note" style="margin-top:12px">Estimate for a full install with Wi-Fi module, display and tank materials: about ₹1,500.</p>
+</section>
+
+<section id="test">
+<div class="eyebrow">Step 5 · Test &amp; improve</div>
+<h2>How we checked it, and what’s next</h2>
+<div class="grid g2" style="margin-top:20px">
+<div class="card"><h3>What we tested</h3><ul class="chk"><li><b>Water level:</b> added water, checked the sensor followed the rise.</li><li><b>Sensor:</b> checked it detected the near-full level.</li><li><b>Alert:</b> checked the display warning and a phone notification.</li><li><b>Overflow prevention:</b> checked the caretaker could switch the pump off.</li></ul></div>
+<div class="card"><h3>What we will improve</h3><ul class="chk up"><li><b>Sensor placement</b> for more accurate readings.</li><li><b>Alerts</b> that reach the caretaker on time.</li><li><b>Display</b> messages: “Tank Filling” and “Tank Full”.</li><li><b>Wi-Fi</b> so notifications arrive without delay.</li><li><b>Automatic pump shut-off</b> at 90%.</li></ul></div>
+</div>
+</section>
+
+<section id="impact">
+<div class="eyebrow">Step 6 · Why it’s worth it</div>
+<h2>Good for the planet and the water table</h2>
+<p class="lead">Every litre that overflows was pumped, often from groundwater or a stressed supply. Stopping overflow means we take less water out of the ground to begin with.</p>
+<div class="grid g3">
+<div class="card"><div class="ico">🌍</div><h3>Protects the water table</h3><p>Many Indian cities rely on borewells and groundwater. Water tables fall when we take out more than rain puts back, and aquifers refill slowly. Not wasting water means less pressure on them.</p></div>
+<div class="card"><div class="ico">⚡</div><h3>Saves energy</h3><p>A pump uses electricity to lift water. When it stops on time, we avoid running it for nothing, which saves power and lowers emissions.</p></div>
+<div class="card"><div class="ico">🤝</div><h3>Builds a habit of care</h3><p>A visible alert makes everyone notice water. It is cheap, simple, and can be copied in any school or apartment block.</p></div>
+</div>
+<div class="grid g2" style="margin-top:16px">
+<div class="card">
+<h3>Savings calculator</h3><p class="note">Our example is 200 L wasted per week. Change it to your own measurement.</p>
+<label>Litres wasted per tank per week <span id="v1">200</span></label><input type="range" id="r1" min="20" max="1000" step="10" value="200">
+<label>Number of tanks <span id="v2">1</span></label><input type="range" id="r2" min="1" max="50" value="1">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px">
+<div><div class="big grad" id="o1">10,400</div><small class="note">litres saved per year</small></div>
+<div><div class="big grad" id="o2">693</div><small class="note">buckets (15 L each)</small></div>
+<div><div class="big grad" id="o3">3,467</div><small class="note">days of drinking water for 1 person (3 L/day)</small></div>
+<div><div class="big grad" id="o4">6.9</div><small class="note">litres saved per ₹1 of the ₹1,500 system, in year one</small></div>
+</div></div>
+<div class="card"><h3>Our message to the principal</h3>
+<blockquote class="quote"><p>Before Tank Guardian, about 200 litres of water may be wasted every week from overflow.</p><p>Our system watches the level and alerts the caretaker in time, so the pump can be stopped.</p><p>Together we can save water, reduce costs, and build a more sustainable community.</p></blockquote>
+<p class="note" style="margin-top:14px">200 L is an example estimate. Replace it with a measured value if you have one.</p></div>
+</div>
+</section>
+
+<footer><span>Tank Guardian · HCL Jigsaw Edition 7 · Round 2 Prototype Presentation</span><span>Grade 6 · Pallavi International School, Hyderabad</span></footer>
+
+<script>
+const $=id=>document.getElementById(id),CAP=1000,H=30,T=90,B=372;
+let lv=.2,pump=false,guard=true,waste=0,msgT="";
+// wave path
+let d="M0 0";for(let x=0;x<=420;x+=30)d+=` Q${x+15} ${x%60?6:-6} ${x+30} 0`;d+=" V400 H0Z";$("wp").setAttribute("d",d);
+const y=p=>B-(B-T)*p;
+["80","90"].forEach(k=>{const yy=y(+k/100);$("l"+k).setAttribute("y1",yy);$("l"+k).setAttribute("y2",yy);$("t"+k).setAttribute("y",yy+4)});
+function render(){
+  const p=Math.round(lv*100),over=lv>=1&&pump;
+  $("water").style.transform=`translateY(${y(lv)}px)`;
+  $("pct").textContent=p+"%";$("lp").textContent=p+"%";
+  $("s1").textContent=Math.round(lv*CAP)+" L";$("s2").textContent=((1-lv)*H).toFixed(1)+" cm";
+  $("s3").textContent=Math.round(waste)+" L";
+  $("dist").textContent="echo distance to water: "+((1-lv)*H).toFixed(1)+" cm";
+  const full=guard&&lv>=.8;
+  $("lt").textContent=!guard?"GUARDIAN OFF":over?"OVERFLOWING!":full?"TANK FULL":"TANK FILLING";
+  $("lcd").classList.toggle("warn",full||over||!guard&&lv>=.95);
+  $("lg").classList.toggle("on",!full);$("lr").classList.toggle("on",full);
+  $("bz").classList.toggle("on",full&&pump);
+  $("ph").classList.toggle("on",full);
+  $("pm").textContent=full?"⚠ Tank is "+p+"% full. Please switch off the pump.":"Waiting for an alert…";
+  $("bp").textContent=pump?"■ Stop pump":"▶ Start pump";
+  $("bg").textContent="Guardian: "+(guard?"ON":"OFF");
+  $("msg").textContent=msgT||(over?"No Guardian, no alert: water is pouring out. That is the daily waste we want to stop.":"Alert at 80% as in our challenge. Planned upgrade: automatic pump cut-off at 90%.");
+}
+let last=performance.now();
+(function loop(t){const dt=Math.min((t-last)/1000,.1);last=t;
+  if(pump){lv+=dt*.035;if(lv>=1){lv=1;waste+=dt*CAP*.035}
+    if(guard&&lv>=.9){pump=false;msgT="Auto cut-off at 90%: the pump was switched off. Overflow prevented."}}
+  render();requestAnimationFrame(loop)})(last);
+$("bp").onclick=()=>{pump=!pump;msgT="";if(pump&&lv>=1&&guard)pump=false;render()};
+$("bg").onclick=()=>{guard=!guard;msgT=""};
+$("br").onclick=()=>{lv=.2;pump=false;waste=0;msgT=""};
+// quiz
+const qs=[["The float switch moves upward",1],["The Wi-Fi antenna moves upward",0],["The display turns off",0]];
+$("quiz").innerHTML=qs.map((q,i)=>`<button class="opt" data-i="${i}">${"ABC"[i]}. ${q[0]}</button>`).join("")+'<p class="note" id="qf" style="margin-top:8px"></p>';
+$("quiz").onclick=e=>{const b=e.target.closest(".opt");if(!b)return;const ok=qs[b.dataset.i][1];
+  b.classList.add(ok?"ok":"no");$("qf").textContent=ok?"Correct! The float rises with the water and signals the controller.":"Not quite. Think about what floats."};
+// calculator
+function calc(){const w=+$("r1").value,n=+$("r2").value,yr=w*52*n,f=x=>Math.round(x).toLocaleString("en-IN");
+  $("v1").textContent=w;$("v2").textContent=n;$("o1").textContent=f(yr);$("o2").textContent=f(yr/15);$("o3").textContent=f(yr/3);$("o4").textContent=(yr/1500).toFixed(1)}
+$("r1").oninput=$("r2").oninput=calc;calc();
+</script>
+</body>
+</html>
